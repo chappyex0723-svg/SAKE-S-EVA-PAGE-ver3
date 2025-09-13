@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>評価詳細</title>
+  <link rel="stylesheet" href="style.css"/>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <button class="back-home" onclick="location.href='index.html'">← HOMEに戻る</button>
+
+  <aside id="toc" class="toc">
+    <h3>保存一覧</h3>
+    <div id="saved-pages"></div>
+  </aside>
+
+  <div class="container with-sidebar">
+    <header>
+      <h1 id="title"></h1>
+      <div>
+        <button id="edit-btn" class="secondary">編集</button>
+      </div>
+    </header>
+
+    <!-- ラベル写真（大きく表示／クリックでフルスクリーン） -->
+    <section>
+      <h2>ラベル写真</h2>
+      <div id="label-zone" class="label-zone"></div>
+    </section>
+
+    <!-- レーダー：評価者別 -->
+    <section id="sec-radar">
+      <h2>８角形パラメーター（評価者別）</h2>
+      <canvas id="radarChart" width="460" height="460"></canvas>
+    </section>
+
+    <!-- レーダー：平均（別グラフ） -->
+    <section id="sec-radar-avg">
+      <h2>８角形パラメーター（平均値）</h2>
+      <canvas id="radarAvgChart" width="460" height="460"></canvas>
+    </section>
+
+    <!-- 各評価（バロメーター） -->
+    <section id="sec-rating">
+      <h2>各評価（1〜5）</h2>
+      <div id="bars" class="bar-group"></div>
+    </section>
+
+    <!-- 総合評価 -->
+    <section id="sec-overall">
+      <h2>総合評価</h2>
+      <div class="overall-wrap">
+        <div class="overall-number" id="overall-num">-</div>
+        <div class="overall-bar"><div class="fill" id="overall-fill" style="width:0%"></div></div>
+      </div>
+    </section>
+
+    <!-- 香り -->
+    <section id="sec-aroma">
+      <h2>香りの特徴</h2>
+      <div id="aroma-tags" class="tags"></div>
+    </section>
+
+    <!-- 感想 -->
+    <section id="sec-comment">
+      <h2>感想</h2>
+      <p id="comment"></p>
+    </section>
+
+    <!-- ★全評価者の数値一覧 -->
+    <section id="sec-all">
+      <h2>評価者別の評価一覧</h2>
+      <div class="all-table-wrap">
+        <table id="all-table" class="avg"></table>
+      </div>
+    </section>
+
+    <!-- 平均値まとめ -->
+    <section id="sec-average">
+      <h2>平均値</h2>
+      <div id="avg-table"></div>
+    </section>
+  </div>
+
+  <!-- 画像拡大用モーダル -->
+  <div id="lightbox" class="lightbox">
+    <img id="lightbox-img" alt="label full">
+  </div>
+
+  <script type="module">
+    // ===== Firebase =====
+    // TODO: ここにあなたの Firebase 設定を貼る
+    const firebaseConfig = {
+      apiKey: "YOUR_API_KEY",
+      authDomain: "YOUR_AUTH_DOMAIN",
+      projectId: "YOUR_PROJECT_ID",
+      storageBucket: "YOUR_BUCKET",
+      messagingSenderId: "YOUR_SENDER",
+      appId: "YOUR_APP_ID"
+    };
+
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.4/firebase-app.js";
+    import { getFirestore, collection, doc, onSnapshot, getDocs } from "https://www.gstatic.com/firebasejs/10.12.4/firebase-firestore.js";
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    const params = new URLSearchParams(location.search);
+    const id = params.get('id');
+    if (!id){ alert('データが見つかりません'); location.href='index.html'; }
+
+    const docRef = doc(db, "sakes", id);
+
+    // 保存一覧（右サイド）リアルタイム
+    onSnapshot(collection(db,"sakes"), (snap)=>{
+      const wrap = document.getElementById('saved-pages');
+      wrap.innerHTML = '';
+      snap.forEach(d=>{
+        const v = d.data();
+        const row = document.createElement('div'); row.className='saved-row';
+        const a = document.createElement('a'); a.href=`detail.html?id=${d.id}`; a.textContent=v.name || '無題';
+        row.appendChild(a);
+        wrap.appendChild(row);
+      });
+    });
+
+    // color helpers
+    const colors = ['#ef4444','#f59e0b','#10b981','#3b82f6','#8b5cf6','#ec4899','#14b8a6','#84cc16','#f97316','#0ea5e9'];
+    function hex2rgba(hex, a){ const v=hex.replace('#',''); const n=parseInt(v,16); const r=(n>>16)&255,g=(n>>8)&255,b=n&255; return `rgba(${r},${g},${b},${a})`; }
+
+    let radarChart, avgRadarChart;
+
+    // ドキュメントをリアルタイム購読：誰かが保存すると自動更新
+    onSnapshot(docRef, (snap)=>{
+      if (!snap.exists()){ alert('ドキュメントが削除されました'); location.href='index.html'; return; }
+      const obj = snap.data();
+      document.getElementById('title').textContent = `${obj.name} の評価`;
+
+      const entries = Array.isArray(obj.entries) ? obj.entries : [];
+      const latest = entries[entries.length - 1] || {};
+      const keys = Object.keys(latest.ratings || {甘味:3,旨味:3,キレ:3,香り:3,苦味:3,酸味:3,辛味:3,飲みやすさ:3});
+
+      // 写真（大きく＋クリックで拡大）
+      const zone = document.getElementById('label-zone'); zone.innerHTML='';
+      if (latest.img === '__PDF__') {
+        zone.textContent = 'PDFが保存されています（表示は省略）';
+      } else if (latest.img) {
+        const img = document.createElement('img');
+        img.src = latest.img; img.alt = 'ラベル写真';
+        img.className = 'label-image';
+        img.addEventListener('click', ()=>openLightbox(img.src));
+        zone.appendChild(img);
+      } else {
+        zone.textContent = '（未アップロード）';
+      }
+
+      // バー（最新）
+      const barsWrap = document.getElementById('bars'); barsWrap.innerHTML='';
+      const vLatest = latest.ratings || {};
+      keys.forEach(k=>{
+        const v = Number(vLatest[k] ?? 0);
+        const pct = (v - 1) / 4 * 100;
+        const row = document.createElement('div');
+        row.className = 'bar-row';
+        row.innerHTML = `
+          <span class="bar-label">${k}</span>
+          <div class="bar"><div class="bar-fill" style="width:${Math.max(0,Math.min(100,pct)).toFixed(1)}%"></div></div>
+          <span class="bar-value">${v.toFixed(1)}</span>`;
+        barsWrap.appendChild(row);
+      });
+
+      // 総合（最新）
+      const over = Number(latest.overall || 0);
+      document.getElementById('overall-num').textContent = over ? over.toFixed(1) : '-';
+      document.getElementById('overall-fill').style.width = over ? (((over-1)/4)*100).toFixed(1)+'%' : '0%';
+
+      // 香り・感想（表記から「（最新）」は削除済み）
+      const tagRoot = document.getElementById('aroma-tags'); tagRoot.innerHTML='';
+      (latest.aromas || []).forEach(a=> { const span=document.createElement('span'); span.className='tag'; span.textContent=a; tagRoot.appendChild(span); });
+      document.getElementById('comment').textContent = latest.comment || '（未入力）';
+
+      // 平均（小数第2位四捨五入→小数第1位）
+      const round1 = (x)=> Math.round((x + 1e-9) * 10) / 10;
+      const sums = {}; keys.forEach(k=> sums[k] = 0);
+      let sumOverall = 0;
+      entries.forEach(e=>{
+        keys.forEach(k=> sums[k] += Number(e.ratings?.[k] || 0));
+        sumOverall += Number(e.overall || 0);
+      });
+      const avgs = {}; keys.forEach(k=> avgs[k] = round1(sums[k] / Math.max(1,entries.length)));
+      const overallAvg = round1(sumOverall / Math.max(1,entries.length));
+
+      // 平均テーブル
+      const avgTable = document.getElementById('avg-table');
+      let html = `<table class="avg"><thead><tr><th>項目</th><th>平均</th></tr></thead><tbody>`;
+      keys.forEach(k=> html += `<tr><td>${k}</td><td>${(avgs[k]||0).toFixed(1)}</td></tr>`);
+      html += `</tbody><tfoot><tr><th>総合評価</th><th>${(overallAvg||0).toFixed(1)}</th></tr></tfoot></table>`;
+      avgTable.innerHTML = html;
+
+      // ★全評価者の数値一覧（すべて見える）
+      const t = document.getElementById('all-table');
+      let head = `<thead><tr><th>評価者</th><th>総合</th>`;
+      keys.forEach(k=> head += `<th>${k}</th>`); head += `</tr></thead>`;
+      let body = `<tbody>`;
+      entries.forEach(e=>{
+        body += `<tr><td>${e.evaluator || ''}</td><td>${Number(e.overall||0).toFixed(1)}</td>` +
+          keys.map(k=> `<td>${Number(e.ratings?.[k]||0).toFixed(1)}</td>`).join('') + `</tr>`;
+      });
+      body += `</tbody>`;
+      t.innerHTML = head + body;
+
+      // レーダー：評価者別
+      const datasets = entries.map((e,i)=>({
+        label: e.evaluator || `評価者${i+1}`,
+        data: keys.map(k=> Number(e.ratings?.[k] || 0)),
+        fill: true,
+        backgroundColor: hex2rgba(colors[i%colors.length], 0.20),
+        borderColor: colors[i%colors.length],
+        borderWidth: 2
+      }));
+
+      if (radarChart) radarChart.destroy();
+      radarChart = new Chart(document.getElementById('radarChart'), {
+        type:'radar',
+        data:{ labels: keys, datasets },
+        options:{ responsive:true, scales:{ r:{ min:1, max:5, ticks:{ stepSize:1 } } }, plugins:{ legend:{ position:'bottom' } } }
+      });
+
+      // レーダー：平均
+      if (avgRadarChart) avgRadarChart.destroy();
+      avgRadarChart = new Chart(document.getElementById('radarAvgChart'), {
+        type:'radar',
+        data:{ labels: keys, datasets:[{
+          label:'平均',
+          data: keys.map(k=> avgs[k]),
+          fill:true,
+          backgroundColor:'rgba(17,24,39,0.15)',
+          borderColor:'#111827',
+          pointBackgroundColor:'#111827',
+          borderWidth:3
+        }]},
+        options:{ responsive:true, scales:{ r:{ min:1, max:5, ticks:{ stepSize:1 } } }, plugins:{ legend:{ position:'bottom' } } }
+      });
+
+      // 編集：同じdocに追記できるようHOMEへ（doc idを保持）
+      document.getElementById('edit-btn').onclick = ()=> location.href = `index.html?sake=${encodeURIComponent(obj.name)}`;
+    });
+
+    // 画像フルスクリーン
+    function openLightbox(src){
+      const lb = document.getElementById('lightbox');
+      const img = document.getElementById('lightbox-img');
+      img.src = src; lb.classList.add('open');
+    }
+    document.getElementById('lightbox').addEventListener('click', (e)=>{
+      if (e.target.id === 'lightbox' || e.target.id === 'lightbox-img') {
+        document.getElementById('lightbox').classList.remove('open');
+      }
+    });
+  </script>
+</body>
+</html>

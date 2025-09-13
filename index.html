@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>SAKE'S EVA PAGE</title>
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+  <aside id="toc" class="toc">
+    <h3>保存一覧</h3>
+    <div id="saved-pages"></div>
+    <hr>
+    <a id="add-eval" class="btn-link" href="index.html">＋ 評価を追加（B）</a>
+  </aside>
+
+  <div class="container with-sidebar">
+    <h1>SAKE'S EVA PAGE</h1>
+
+    <!-- 評価者名 -->
+    <label for="evaluator">評価者名</label>
+    <input type="text" id="evaluator" placeholder="例：佐藤 太郎" required/>
+
+    <!-- 日本酒名 -->
+    <label for="sake-name">日本酒の名前</label>
+    <input type="text" id="sake-name" placeholder="例：獺祭" required/>
+
+    <!-- ラベル写真（大きく表示される。クリックでフル画面） -->
+    <h2>ラベル写真</h2>
+    <input type="file" id="label-img" accept=".jpg,.jpeg,.png,.pdf"/>
+
+    <!-- 総合評価 -->
+    <h2>総合評価（1.0〜5.0 / 0.1刻み）</h2>
+    <div class="range-row">
+      <input type="range" id="overall" min="1" max="5" step="0.1" value="3" list="ticks-1-5" class="range with-ticks"/>
+      <output id="overall-out">3.0</output>
+    </div>
+
+    <!-- 各項目（8軸） -->
+    <h2>各項目の評価（1.0〜5.0 / 0.1刻み）</h2>
+    <div class="rating-group">
+      <label>甘味
+        <div class="range-row"><input type="range" name="甘味" min="1" max="5" step="0.1" value="3" list="ticks-1-5" class="range with-ticks"><output>3.0</output></div>
+      </label>
+      <label>旨味
+        <div class="range-row"><input type="range" name="旨味" min="1" max="5" step="0.1" value="3" list="ticks-1-5" class="range with-ticks"><output>3.0</output></div>
+      </label>
+      <label>キレ
+        <div class="range-row"><input type="range" name="キレ" min="1" max="5" step="0.1" value="3" list="ticks-1-5" class="range with-ticks"><output>3.0</output></div>
+      </label>
+      <label>香り
+        <div class="range-row"><input type="range" name="香り" min="1" max="5" step="0.1" value="3" list="ticks-1-5" class="range with-ticks"><output>3.0</output></div>
+      </label>
+      <label>苦味
+        <div class="range-row"><input type="range" name="苦味" min="1" max="5" step="0.1" value="3" list="ticks-1-5" class="range with-ticks"><output>3.0</output></div>
+      </label>
+      <label>酸味
+        <div class="range-row"><input type="range" name="酸味" min="1" max="5" step="0.1" value="3" list="ticks-1-5" class="range with-ticks"><output>3.0</output></div>
+      </label>
+      <label>辛味
+        <div class="range-row"><input type="range" name="辛味" min="1" max="5" step="0.1" value="3" list="ticks-1-5" class="range with-ticks"><output>3.0</output></div>
+      </label>
+      <label>飲みやすさ
+        <div class="range-row"><input type="range" name="飲みやすさ" min="1" max="5" step="0.1" value="3" list="ticks-1-5" class="range with-ticks"><output>3.0</output></div>
+      </label>
+    </div>
+
+    <datalist id="ticks-1-5">
+      <option value="1"></option><option value="1.5"></option><option value="2"></option><option value="2.5"></option>
+      <option value="3"></option><option value="3.5"></option><option value="4"></option><option value="4.5"></option>
+      <option value="5"></option>
+    </datalist>
+
+    <!-- 香りの特徴（カテゴリ別） -->
+    <h2>香りの特徴（複数選択可）</h2>
+    <div class="aroma-cats">
+      <details open>
+        <summary>果物の香り</summary>
+        <div class="aroma-group">
+          <label><input type="checkbox" value="カプロン酸エチル（蜜リンゴ）">カプロン酸エチル（蜜リンゴ）</label>
+          <label><input type="checkbox" value="酢酸イソアミル（バナナ）">酢酸イソアミル（バナナ）</label>
+          <label><input type="checkbox" value="4MMP（ライチ・マスカット）">4MMP（ライチ・マスカット）</label>
+          <label><input type="checkbox" value="ドライフルーツ（プルーン・干しブドウ）">ドライフルーツ（プルーン・干しブドウ）</label>
+          <label><input type="checkbox" value="アセトアルデヒド（木・草・青りんご）">アセトアルデヒド（木・草・青りんご）</label>
+        </div>
+      </details>
+      <details>
+        <summary>他の食べ物</summary>
+        <div class="aroma-group">
+          <label><input type="checkbox" value="木の実様（ヘーゼルナッツ）">木の実様（ヘーゼルナッツ）</label>
+          <label><input type="checkbox" value="穀物様">穀物様</label>
+          <label><input type="checkbox" value="カラメル様（老酒の甘い香り）">カラメル様（老酒の甘い香り）</label>
+          <label><input type="checkbox" value="蜂蜜">蜂蜜</label>
+          <label><input type="checkbox" value="糖蜜（糖蜜・黒蜜）">糖蜜（糖蜜・黒蜜）</label>
+          <label><input type="checkbox" value="醤油">醤油</label>
+          <label><input type="checkbox" value="酪酸（銀杏・チーズ）">酪酸（銀杏・チーズ）</label>
+          <label><input type="checkbox" value="糠">糠</label>
+          <label><input type="checkbox" value="甘臭（米麹甘酒・水あめ）">甘臭（米麹甘酒・水あめ）</label>
+          <label><input type="checkbox" value="DMS（老米による青のり・コーンスタンプ）">DMS（老米による青のり・コーンスタンプ）</label>
+          <label><input type="checkbox" value="メルカプタン（玉ねぎ・ガス）">メルカプタン（玉ねぎ・ガス）</label>
+          <label><input type="checkbox" value="ポリスルフィド（沢庵漬け）">ポリスルフィド（沢庵漬け）</label>
+        </div>
+      </details>
+      <details>
+        <summary>酒感の香り</summary>
+        <div class="aroma-group">
+          <label><input type="checkbox" value="エタノール">エタノール</label>
+          <label><input type="checkbox" value="麹">麹</label>
+          <label><input type="checkbox" value="老香（貯蔵による酸化・劣化）">老香（貯蔵による酸化・劣化）</label>
+          <label><input type="checkbox" value="生老香（生酒の香り、木皮・キノコ）">生老香（生酒の香り、木皮・キノコ）</label>
+          <label><input type="checkbox" value="酵母様">酵母様</label>
+          <label><input type="checkbox" value="イソバレルアルデヒド（生酒の貯蔵、老香）">イソバレルアルデヒド（生酒の貯蔵、老香）</label>
+        </div>
+      </details>
+      <details>
+        <summary>その他の香り</summary>
+        <div class="aroma-group">
+          <label><input type="checkbox" value="酢酸エチル（接着剤様）">酢酸エチル（接着剤様）</label>
+          <label><input type="checkbox" value="高級アルコール（ホワイトボードマーカー）">高級アルコール（ホワイトボードマーカー）</label>
+          <label><input type="checkbox" value="木香（樽酒）">木香（樽酒）</label>
+          <label><input type="checkbox" value="2-フェニルアルコール（バラ・甘い花様）">2-フェニルアルコール（バラ・甘い花様）</label>
+          <label><input type="checkbox" value="4-ビニルグアイアコール（燻製・香辛料）">4-ビニルグアイアコール（燻製・香辛料）</label>
+          <label><input type="checkbox" value="日光臭">日光臭</label>
+          <label><input type="checkbox" value="硫化水素（ゆで卵・温泉）">硫化水素（ゆで卵・温泉）</label>
+          <label><input type="checkbox" value="ゴム臭">ゴム臭</label>
+          <label><input type="checkbox" value="紙臭">紙臭</label>
+          <label><input type="checkbox" value="カビ臭">カビ臭</label>
+          <label><input type="checkbox" value="樹脂臭（プラスチック）">樹脂臭（プラスチック）</label>
+          <label><input type="checkbox" value="ジアセチル（発酵バター・ヨーグルト）">ジアセチル（発酵バター・ヨーグルト）</label>
+          <label><input type="checkbox" value="酢酸（酸）">酢酸（酸）</label>
+          <label><input type="checkbox" value="脂肪酸（樹皮のような）">脂肪酸（樹皮のような）</label>
+          <label><input type="checkbox" value="イソ吉草酸（納豆様・汗臭い）">イソ吉草酸（納豆様・汗臭い）</label>
+        </div>
+      </details>
+    </div>
+
+    <!-- 感想 -->
+    <h2>感想</h2>
+    <textarea id="comment" rows="4" placeholder="自由に感想を入力してください"></textarea>
+
+    <button id="save-btn" type="button">評価を保存</button>
+  </div>
+
+  <script type="module">
+    // ===== Firebase 設定（リアルタイム同期用）=====
+    // TODO: ここにあなたの Firebase 設定を貼る
+    const firebaseConfig = {
+      apiKey: "YOUR_API_KEY",
+      authDomain: "YOUR_AUTH_DOMAIN",
+      projectId: "YOUR_PROJECT_ID",
+      storageBucket: "YOUR_BUCKET",
+      messagingSenderId: "YOUR_SENDER",
+      appId: "YOUR_APP_ID"
+    };
+
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.4/firebase-app.js";
+    import { getFirestore, collection, addDoc, doc, getDoc, setDoc, updateDoc, onSnapshot, query, where, getDocs, arrayUnion, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.4/firebase-firestore.js";
+    import { getStorage, ref as sRef, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.12.4/firebase-storage.js";
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const storage = getStorage(app);
+
+    // ==== 保存一覧（リアルタイム）====
+    const listRef = collection(db, "sakes");
+    onSnapshot(listRef, (snap)=>{
+      const wrap = document.getElementById('saved-pages');
+      wrap.innerHTML = '';
+      snap.forEach(d=>{
+        const v = d.data();
+        const row = document.createElement('div'); row.className='saved-row';
+        const a = document.createElement('a'); a.href=`detail.html?id=${d.id}`; a.textContent = v.name || '無題';
+        const del = document.createElement('button'); del.className='icon-btn'; del.textContent='✕'; del.title='削除';
+        del.addEventListener('click', async ()=>{
+          if (confirm(`${v.name} を削除しますか？`)) {
+            // Firestore ドキュメントを削除（Storage画像は任意で別途掃除）
+            await updateDoc(doc(db,"sakes", d.id), { deletedAt: serverTimestamp() }).catch(()=>{});
+          }
+        });
+        row.appendChild(a); row.appendChild(del); wrap.appendChild(row);
+      });
+    });
+
+    // スライダー数値反映
+    document.querySelectorAll('input[type="range"]').forEach(r=>{
+      const out = r.parentElement.querySelector('output');
+      const update = ()=> out && (out.textContent = Number(r.value).toFixed(1));
+      update(); r.addEventListener('input', update);
+    });
+
+    // 既存銘柄の doc を検索（name 一致で1件に統一）
+    async function getOrCreateDocIdByName(name){
+      const q = query(collection(db,"sakes"), where("name","==",name));
+      const snap = await getDocs(q);
+      if (!snap.empty) return snap.docs[0].id;
+      const created = await addDoc(collection(db,"sakes"), { name, entries: [], createdAt: serverTimestamp() });
+      return created.id;
+    }
+
+    // 保存（自動同期）
+    document.getElementById('save-btn').addEventListener('click', async ()=>{
+      const name = document.getElementById('sake-name').value.trim();
+      const evaluator = document.getElementById('evaluator').value.trim();
+      if (!name){ alert('日本酒名を入力してください'); return; }
+      if (!evaluator){ alert('評価者名を入力してください'); return; }
+
+      const ratings = {};
+      document.querySelectorAll('.rating-group input[type="range"]').forEach(r=> ratings[r.name] = Number(r.value));
+      const overall = Number(document.getElementById('overall').value);
+      const aromas = Array.from(document.querySelectorAll('.aroma-cats input[type="checkbox"]:checked')).map(c=>c.value);
+      const comment = document.getElementById('comment').value;
+
+      const id = await getOrCreateDocIdByName(name);
+      const docRef = doc(db, "sakes", id);
+
+      // 画像（Storageアップロード→URL保存）
+      let imgURL = null;
+      const file = document.getElementById('label-img').files[0];
+      if (file) {
+        const ext = (file.name.split('.').pop() || 'bin').toLowerCase();
+        const r = sRef(storage, `labels/${id}_${Date.now()}.${ext}`);
+        await uploadBytes(r, file);
+        imgURL = await getDownloadURL(r);
+      }
+
+      await updateDoc(docRef, {
+        name,
+        entries: arrayUnion({
+          evaluator, overall, ratings, aromas, comment,
+          img: imgURL || (file && file.type==='application/pdf' ? '__PDF__' : null),
+          savedAt: serverTimestamp()
+        })
+      });
+
+      // 入力した銘柄の詳細へ（doc idで遷移）
+      location.href = `detail.html?id=${id}`;
+    });
+
+    // B：評価を追加（入力済み銘柄があれば doc 検索→詳細へ）
+    document.getElementById('add-eval').addEventListener('click', async ()=>{
+      const name = document.getElementById('sake-name').value.trim();
+      if (!name){ alert('日本酒名を入力するか、保存一覧から選択してください'); return; }
+      const id = await getOrCreateDocIdByName(name);
+      location.href = `detail.html?id=${id}`;
+    });
+  </script>
+</body>
+</html>

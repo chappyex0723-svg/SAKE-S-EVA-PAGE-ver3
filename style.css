@@ -1,0 +1,136 @@
+/* Base */
+body {
+  font-family: "Hiragino Kaku Gothic ProN", system-ui, sans-serif;
+  background: #f7f7fb;
+  margin: 0;
+  padding: 20px;
+  color: #222;
+}
+.container {
+  max-width: 1100px;
+  margin: auto;
+  background: #fff;
+  padding: 20px 24px;
+  border-radius: 14px;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.08);
+}
+h1 { text-align: center; margin-top: 4px; }
+h2 { margin-top: 28px; border-left: 4px solid #3b82f6; padding-left: 10px; }
+label { display: block; margin: 14px 0; font-weight: 600; }
+
+input[type="text"], textarea {
+  width: 100%; padding: 10px 12px; border: 1px solid #e3e3ea; border-radius: 8px; font-size: 16px;
+}
+button {
+  display: inline-block; margin-top: 12px; padding: 10px 16px;
+  font-size: 14px; background: #3b82f6; color: #fff; border: 0; border-radius: 10px; cursor: pointer;
+}
+button:hover { background: #2563eb; }
+button.secondary { background: #6b7280; }
+button.secondary:hover { background: #4b5563; }
+.btn-link { color:#2563eb; text-decoration:none; display:inline-block; margin-top:6px; }
+.btn-link:hover { text-decoration:underline; }
+
+/* 右サイド（保存一覧） */
+.toc {
+  position: fixed; top: 20px; right: 20px; width: 300px; background: #fff;
+  border: 1px solid #e5e7eb; border-radius: 12px; padding: 14px; box-shadow: 0 8px 18px rgba(0,0,0,.06);
+  max-height: 80vh; overflow: auto;
+}
+.with-sidebar { padding-right: 340px; }
+.saved-row { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:4px 0; }
+.icon-btn { border:0; background:#e5e7eb; color:#111827; border-radius:6px; padding:6px 10px; cursor:pointer; }
+.icon-btn:hover { background:#d1d5db; }
+
+/* Range + ticks */
+.range-row { display: grid; grid-template-columns: 1fr 56px; align-items: center; gap: 10px; }
+.range-row output { text-align: right; font-variant-numeric: tabular-nums; }
+.range {
+  width: 100%; appearance: none; height: 8px; border-radius: 8px; background: #eef2ff; position: relative; outline: none;
+}
+.with-ticks {
+  background:
+    repeating-linear-gradient(to right, #c7d2fe 0, #c7d2fe 1px, transparent 1px, transparent calc((100%)/40)),
+    repeating-linear-gradient(to right, #93c5fd 0, #93c5fd 2px, transparent 2px, transparent calc((100%)/8));
+}
+.range::-webkit-slider-thumb {
+  appearance: none; width: 20px; height: 20px; border-radius: 50%; background: #3b82f6; border: 2px solid #fff; box-shadow: 0 2px 6px rgba(0,0,0,.2);
+}
+.range::-moz-range-thumb {
+  width: 20px; height: 20px; border-radius: 50%; background: #3b82f6; border: 2px solid #fff; box-shadow: 0 2px 6px rgba(0,0,0,.2);
+}
+
+/* グリッド */
+.rating-group { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 18px; }
+
+/* 香りカテゴリ */
+.aroma-cats details { border:1px solid #eceff3; border-radius:10px; padding:10px 12px; background:#fff; margin-bottom:10px; }
+.aroma-cats summary { cursor:pointer; font-weight:700; color:#111827; }
+.aroma-group { display:grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; margin-top: 8px; }
+
+/* バロメーター */
+.bar-group { display: grid; grid-template-columns: 1fr; gap: 10px; }
+.bar-row { display: grid; grid-template-columns: 100px 1fr 56px; align-items: center; gap: 12px; }
+.bar-label { font-weight: 600; color: #374151; }
+.bar { height: 14px; background: #eef2ff; border-radius: 999px; overflow: hidden; position: relative; }
+.bar::before {
+  content: ""; position: absolute; inset: 0;
+  background: repeating-linear-gradient(to right, rgba(59,130,246,.15) 0, rgba(59,130,246,.15) 2px, transparent 2px, transparent calc((100%)/8));
+  pointer-events: none;
+}
+.bar-fill { height: 100%; background: #3b82f6; }
+
+/* 総合 */
+.overall-wrap { display: grid; grid-template-columns: 80px 1fr; align-items: center; gap: 16px; }
+.overall-number { font-size: 32px; font-weight: 700; text-align: center; }
+.overall-bar { height: 18px; background: #eef2ff; border-radius: 999px; overflow: hidden; }
+.overall-bar .fill { height: 100%; background: #22c55e; }
+
+/* タグ */
+.tags { display:flex; flex-wrap:wrap; gap:8px; }
+.tag { background:#f3f4f6; padding:6px 10px; border-radius:999px; }
+
+/* 画像（大きく・クリックで拡大） */
+.label-zone { display:flex; flex-wrap:wrap; gap:16px; }
+.label-image {
+  max-width: min(100%, 520px);
+  height: auto;
+  border-radius: 12px;
+  box-shadow: 0 8px 18px rgba(0,0,0,.08);
+  cursor: zoom-in;
+}
+
+/* フルスクリーン ライトボックス */
+.lightbox {
+  position: fixed; inset: 0; background: rgba(0,0,0,.75);
+  display: none; align-items: center; justify-content: center; z-index: 1000;
+}
+.lightbox.open { display: flex; }
+.lightbox img {
+  max-width: 90vw; max-height: 90vh; border-radius: 12px; cursor: zoom-out;
+  box-shadow: 0 12px 30px rgba(0,0,0,.4);
+}
+
+/* 全員の数値テーブル */
+.all-table-wrap { overflow:auto; border:1px solid #e5e7eb; border-radius: 10px; }
+table.avg { width:100%; border-collapse:collapse; }
+table.avg thead th { position: sticky; top: 0; background:#f9fafb; z-index:1; }
+table.avg th, table.avg td { border:1px solid #e5e7eb; padding:8px 10px; text-align:center; white-space:nowrap; }
+
+/* 戻るボタン */
+.back-home {
+  position: fixed; left: 20px; top: 20px; z-index: 10; background:#6b7280; color:#fff;
+  border:0; border-radius:8px; padding:8px 12px;
+}
+.back-home:hover { background:#4b5563; }
+
+/* モバイル最適化 */
+@media (max-width: 900px) {
+  .rating-group { grid-template-columns: 1fr; }
+  .aroma-group { grid-template-columns: 1fr; }
+  .with-sidebar { padding-right: 20px; }
+  .toc { position: static; width: auto; margin-bottom: 16px; max-height: none; }
+  .back-home { position: static; margin-bottom: 12px; }
+  input[type="range"] { touch-action: none; }
+  .range::-webkit-slider-thumb, .range::-moz-range-thumb { width:28px; height:28px; }
+}
